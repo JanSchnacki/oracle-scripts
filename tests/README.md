@@ -32,7 +32,7 @@ The script
 By default a third image `oraclelinux:8+bash3.2.51` is tested. The suffix
 `+bash<x.y.z>` builds Bash `x.y` with the official GNU patches up to patch
 level `z` from source (build argument `OCENV_TEST_BASH` of
-`docker/Dockerfile`, downloaded from `ftp.gnu.org`). `ocenv_run` and the
+`docker/Dockerfile`, downloaded via `ftpmirror.gnu.org`). `ocenv_run` and the
 syntax check `bash -n` use this Bash (`GC_OCENV_TEST_BASH`), bats, the test
 helpers and the tools in `09_test_tools.bats` keep the Bash of the base
 image. A test in `02_sourcing.bats` verifies that the configured version is

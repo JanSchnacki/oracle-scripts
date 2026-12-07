@@ -35,5 +35,6 @@ jobs:
           - oraclelinux:8+bash3.2.51
     steps:
       - uses: actions/checkout@v5
+      ## -v: the output of the image build appears in the job log
       - name: Run bats in container
-        run: bash tests/run_tests.sh -s -i "${{ matrix.image }}"
+        run: bash tests/run_tests.sh -s -v -i "${{ matrix.image }}"

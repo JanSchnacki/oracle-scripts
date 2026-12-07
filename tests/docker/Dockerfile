@@ -19,15 +19,19 @@ RUN mkdir -p /opt/ocenv-test-bash/bin \
       && BASH_BASE_VERSION="${OCENV_TEST_BASH%.*}" \
       && BASH_PATCH_LEVEL="${OCENV_TEST_BASH##*.}" \
       && BASH_SHORT_VERSION="$(echo "${BASH_BASE_VERSION}" | tr -d .)" \
-      && BASH_GNU_URL="https://ftp.gnu.org/gnu/bash" \
+      && BASH_GNU_URL="https://ftpmirror.gnu.org/bash" \
+      && CURL_OPTS="-fsSL --proto-redir =https --connect-timeout 30 --retry 5 --retry-delay 10" \
       && dnf -y install gcc make patch bison ncurses-devel curl tar gzip \
-      && mkdir -p /usr/src/bash \
+      && mkdir -p /usr/src/bash /usr/src/bash-download \
       && cd /usr/src/bash \
-      && curl -fsSL "${BASH_GNU_URL}/bash-${BASH_BASE_VERSION}.tar.gz" \
-         | tar -xzf - --strip-components=1 \
+      && curl ${CURL_OPTS} -o /usr/src/bash-download/bash.tar.gz \
+           "${BASH_GNU_URL}/bash-${BASH_BASE_VERSION}.tar.gz" \
+      && tar -xzf /usr/src/bash-download/bash.tar.gz --strip-components=1 \
       && for PATCH_NUMBER in $(seq -f '%03g' 1 "${BASH_PATCH_LEVEL}"); do \
-           curl -fsSL "${BASH_GNU_URL}/bash-${BASH_BASE_VERSION}-patches/bash${BASH_SHORT_VERSION}-${PATCH_NUMBER}" \
-           | patch -s -p0 || exit 1; \
+           PATCH_FILE="/usr/src/bash-download/bash${BASH_SHORT_VERSION}-${PATCH_NUMBER}" \
+           && curl ${CURL_OPTS} -o "${PATCH_FILE}" \
+                "${BASH_GNU_URL}/bash-${BASH_BASE_VERSION}-patches/bash${BASH_SHORT_VERSION}-${PATCH_NUMBER}" \
+           && patch -s -p0 < "${PATCH_FILE}" || exit 1; \
          done \
       && ./configure --quiet --without-bash-malloc --with-curses CFLAGS="-O2 -fcommon" \
       && make -s \
